@@ -69,8 +69,29 @@
         { id: 'patita', name: 'Dar la patita', verb: 'dar la patita' },
       ],
     },
+    {
+      id: 'l4', name: 'Misión 4', title: 'Misión 4 · Inglés', sub: 'Inglés · letra de imprenta',
+      words: ['red', 'arm', 'leg', 'hand'], warmup: false, lang: 'en',
+      // aprende trucos el último perrito que llegó
+      get star() { return S && S.friends && S.friends.includes('bingo') ? 'bingo' : S && S.friends && S.friends.includes('coco') ? 'coco' : 'canela'; },
+      friend: 'luna', friendName: 'Luna', friendSay: '¡Llegó Luna, una perrita nueva para tu manada! ¡Guau!',
+      distract: { 'red': 'leg', 'leg': 'red', 'arm': 'hand', 'hand': 'arm' },
+      intro: 'Misión 4. Hoy aprendemos red, arm, leg y hand en inglés. ¡Y al final llega una sorpresa a tu manada!',
+      pics: {
+        'red': 'Red quiere decir rojo. ¡Como esta manzana!',
+        'arm': 'Arm quiere decir brazo. ¡Mira qué fuerte!',
+        'leg': 'Leg quiere decir pierna. ¡Con las piernas corremos y saltamos!',
+        'hand': 'Hand quiere decir mano. ¡Choca esos cinco!',
+      },
+      tricks: [
+        { id: 'saltar', name: 'Saltar', verb: 'saltar' },
+        { id: 'bailar', name: 'Bailar', verb: 'bailar' },
+        { id: 'sentarse', name: 'Sentarse', verb: 'sentarse' },
+        { id: 'girar', name: 'Dar vueltas', verb: 'dar vueltas' },
+      ],
+    },
   ];
-  const LATEST = 'l3';
+  const LATEST = 'l4';
   const EN_WORDS = new Set(LESSONS.filter((l) => l.lang === 'en').flatMap((l) => l.words));
   const PRINT_WORDS = EN_WORDS;
   function lessonOf(word) { return LESSONS.find((l) => l.words.includes(word)) || LESSONS[0]; }
@@ -420,9 +441,10 @@
     canela: { body: '#c9743a', dark: '#b5652f', ear: '#6e3b1a', light: '#f3c9a0', tail: '#a85a28' },
     coco: { body: '#f2ece2', dark: '#ddd2c0', ear: '#4a3a30', light: '#ffffff', tail: '#d8ccb8' },
     bingo: { body: '#a7afb8', dark: '#929ba5', ear: '#4b525a', light: '#eef1f4', tail: '#868f99' },
+    luna: { body: '#4a4550', dark: '#3a3540', ear: '#24212a', light: '#f4efe8', tail: '#3a3540' },
   };
-  const COLLAR = { main: '#e25555', canela: C_PURPLE, coco: C_BLUE, bingo: C_GREEN };
-  const PUP_NAME = { main: 'tu perrito', canela: 'Canela', coco: 'Coco', bingo: 'Bingo' };
+  const COLLAR = { main: '#e25555', canela: C_PURPLE, coco: C_BLUE, bingo: C_GREEN, luna: '#ff7eb6' };
+  const PUP_NAME = { main: 'tu perrito', canela: 'Canela', coco: 'Coco', bingo: 'Bingo', luna: 'Luna' };
   function puppy(parent, x, y, s, coatName) {
     coatName = coatName || LES.star || 'main';
     const coat = COATS[coatName];
@@ -560,7 +582,7 @@
   // ------------------------------------------------------------------ Dibujos de las palabras
   const PIC_SPELL = { s: 'ese', o: 'o', l: 'ele', a: 'a', t: 'te', i: 'i', m: 'eme', e: 'e' };
   function hasPic(word) { const l = lessonOf(word); return !!(l.pics && l.pics[word]); }
-  function spell(word) { return Array.from(word).map((c) => PIC_SPELL[c] || c).join('... ') + '... ¡' + word + '!'; }
+  function spell(word) { if (isPrint(word)) return Array.from(word).map((c) => LETTER_NAME[c] || c).join('... ') + '... ¡' + word + '!'; return Array.from(word).map((c) => PIC_SPELL[c] || c).join('... ') + '... ¡' + word + '!'; }
   function wordPic(parent, word, x, y, sc) {
     const g = el('g', { transform: `translate(${x},${y}) scale(${sc || 1})` }, parent);
     const f = el('g', { cls: 'floaty' }, g);
@@ -625,6 +647,30 @@
       el('path', { d: 'M -100 -35 L 100 -35 L 85 110 Q 0 130 -85 110 Z', fill: '#e63946', stroke: '#9a2530', 'stroke-width': 6, 'stroke-linejoin': 'round' }, f);
       el('ellipse', { cx: 0, cy: -35, rx: 100, ry: 16, fill: '#6b3a1c', stroke: '#9a2530', 'stroke-width': 6 }, f);
       el('path', { d: 'M -20 60 Q -30 30 -5 10 Q -5 35 10 30 Q 25 50 15 70 Q 0 85 -20 60 Z', fill: '#ffd23f', stroke: '#f4a300', 'stroke-width': 4 }, f);
+    } else if (word === 'red') {
+      el('path', { d: 'M -150 90 Q -170 40 -120 30 Q -90 -10 -40 20 Q 0 -20 40 20 Q 90 -20 120 30 Q 170 40 150 90 Q 120 140 0 130 Q -120 140 -150 90 Z', fill: '#ff8a8a', opacity: 0.45 }, f);
+      el('path', { d: 'M 0 -70 C -40 -110 -120 -90 -115 -10 C -110 70 -60 120 -20 110 Q 0 100 20 110 C 60 120 110 70 115 -10 C 120 -90 40 -110 0 -70 Z', fill: '#e63946', stroke: '#9a1f2a', 'stroke-width': 7 }, f);
+      el('path', { d: 'M 0 -70 Q 4 -110 18 -130', fill: 'none', stroke: '#6e3f1c', 'stroke-width': 9, 'stroke-linecap': 'round' }, f);
+      el('path', { d: 'M 14 -112 Q 60 -140 80 -100 Q 40 -86 14 -112 Z', fill: '#3f9f6b', stroke: '#2a6e48', 'stroke-width': 5 }, f);
+      el('ellipse', { cx: -60, cy: -30, rx: 16, ry: 30, fill: '#fff', opacity: 0.45, transform: 'rotate(20 -60 -30)' }, f);
+    } else if (word === 'arm') {
+      // brazo flexionado (músculo)
+      el('path', { d: 'M -150 110 L -150 40 Q -150 10 -110 10 L -10 10 Q 30 10 40 -20 L 70 -110 Q 80 -140 110 -130 Q 140 -120 130 -90 L 105 10 Q 90 90 10 100 L -110 110 Z', fill: '#f6c9a0', stroke: '#c98b5e', 'stroke-width': 7, 'stroke-linejoin': 'round' }, f);
+      el('path', { d: 'M -90 10 Q -50 -60 10 10', fill: '#f6c9a0', stroke: '#c98b5e', 'stroke-width': 7, 'stroke-linejoin': 'round' }, f);
+      el('path', { d: 'M 82 -128 Q 76 -160 98 -170 Q 128 -176 140 -150 Q 146 -128 128 -112', fill: '#f6c9a0', stroke: '#c98b5e', 'stroke-width': 7, 'stroke-linejoin': 'round' }, f);
+      el('rect', { x: -170, y: 30, width: 34, height: 90, rx: 10, fill: '#3d8bd8', stroke: '#22408a', 'stroke-width': 5 }, f);
+      el('path', { d: 'M -60 -40 L -50 -70 M -30 -50 L -20 -76 M -84 -30 L -86 -58', stroke: '#ffd23f', 'stroke-width': 7, 'stroke-linecap': 'round' }, f);
+    } else if (word === 'leg') {
+      el('path', { d: 'M -40 -160 L 40 -160 L 38 -20 Q 40 20 34 60 L 30 80 L -30 80 L -34 40 Q -44 -20 -40 -160 Z', fill: '#f6c9a0', stroke: '#c98b5e', 'stroke-width': 7, 'stroke-linejoin': 'round' }, f);
+      el('rect', { x: -48, y: -175, width: 96, height: 70, rx: 14, fill: '#3d8bd8', stroke: '#22408a', 'stroke-width': 6 }, f);
+      el('path', { d: 'M -14 -20 Q 0 -10 14 -20', fill: 'none', stroke: '#c98b5e', 'stroke-width': 5, 'stroke-linecap': 'round' }, f);
+      el('path', { d: 'M -40 70 L 36 70 L 40 100 L 120 108 Q 150 112 150 134 L 150 146 L -44 146 Z', fill: '#e63946', stroke: '#9a1f2a', 'stroke-width': 6, 'stroke-linejoin': 'round' }, f);
+      el('path', { d: 'M -44 130 L 150 130', stroke: '#fff', 'stroke-width': 8 }, f);
+      el('path', { d: 'M 10 84 L 30 94 M 0 96 L 24 106', stroke: '#fff', 'stroke-width': 5, 'stroke-linecap': 'round' }, f);
+    } else if (word === 'hand') {
+      el('path', { d: 'M -70 140 L -70 60 Q -100 20 -120 -20 Q -132 -46 -112 -54 Q -94 -60 -80 -36 L -60 -6 L -64 -110 Q -64 -132 -44 -132 Q -26 -132 -26 -110 L -22 -30 L -20 -150 Q -20 -172 0 -172 Q 20 -172 20 -150 L 20 -30 L 26 -130 Q 28 -150 46 -150 Q 64 -150 64 -128 L 60 -24 L 70 -96 Q 74 -116 90 -114 Q 106 -112 104 -92 L 96 20 Q 90 80 60 100 L 60 140 Z', fill: '#f6c9a0', stroke: '#c98b5e', 'stroke-width': 7, 'stroke-linejoin': 'round' }, f);
+      el('rect', { x: -80, y: 120, width: 150, height: 34, rx: 10, fill: '#9c6ade', stroke: '#5e3a9a', 'stroke-width': 5 }, f);
+      el('path', { d: 'M -30 40 Q 0 60 40 40', fill: 'none', stroke: '#c98b5e', 'stroke-width': 5, 'stroke-linecap': 'round' }, f);
     } else if (word === 'lata') {
       el('path', { d: 'M -20 -150 L -10 -150 L 6 -118', fill: 'none', stroke: '#ff6fa5', 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, f);
       el('ellipse', { cx: 0, cy: 100, rx: 62, ry: 14, fill: '#9aa6b1' }, f);
@@ -858,17 +904,17 @@
     // selector de misiones
     LESSONS.forEach((l, i) => {
       const on = l.id === LES.id, fin = lessonDone(l) && S.friends.includes(l.friend);
-      const bx = 150 + i * 240, by = 200;
+      const bx = 112 + i * 196, by = 200;
       const b = el('g', { transform: `translate(${bx},${by})` }, L.scene);
       const bi = el('g', { cls: 'press' }, b);
-      el('rect', { x: -112, y: -40, width: 224, height: 80, rx: 40, fill: on ? C_ORANGE : 'rgba(255,255,255,.9)', stroke: on ? 'none' : '#e1d6c0', 'stroke-width': 3 }, bi);
+      el('rect', { x: -92, y: -40, width: 184, height: 80, rx: 40, fill: on ? C_ORANGE : 'rgba(255,255,255,.9)', stroke: on ? 'none' : '#e1d6c0', 'stroke-width': 3 }, bi);
       el('text', { x: fin ? -12 : 0, y: -4, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 900, fill: on ? '#fff' : C_INK, text: l.name }, bi);
       el('text', { x: fin ? -12 : 0, y: 24, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: on ? '#fff' : '#7a6a55', text: l.lang === 'en' ? 'Inglés' : 'Español' }, bi);
-      if (fin) star(bi, 82, 0, 18, C_GOLD);
+      if (fin) star(bi, 68, 0, 16, C_GOLD);
       onTap(b, () => { if (!on) { setLesson(l.id); go('map'); } });
     });
     {
-      const sp = el('g', { transform: 'translate(900,200)' }, L.scene);
+      const sp = el('g', { transform: 'translate(930,200)' }, L.scene);
       const si = el('g', { cls: S.specials && Object.keys(S.specials).length > 1 ? '' : 'pulse' }, sp);
       el('rect', { x: -130, y: -44, width: 260, height: 88, rx: 44, fill: '#fff4c9', stroke: C_GOLD, 'stroke-width': 6 }, si);
       canShape(si, -88, 34, 0.36, { color: C_GOLD });
@@ -1658,7 +1704,7 @@
     special: '¡Hay juegos nuevos! Ahora puedes jugar con todas tus palabras. Toca la lata dorada.',
   };
   const LT_NAME = { l: 'ele', a: 'a', t: 'te', m: 'eme', s: 'ese', o: 'o' };
-  function lataPup() { return S.friends.includes('bingo') ? 'bingo' : S.friends.includes('coco') ? 'coco' : 'canela'; }
+  function lataPup() { return S.friends.includes('luna') ? 'luna' : S.friends.includes('bingo') ? 'bingo' : S.friends.includes('coco') ? 'coco' : 'canela'; }
   SFX.fizz = function () {
     if (!S.sound) return; const c = ac(); if (!c) return;
     const t = c.currentTime, len = Math.floor(c.sampleRate * 0.9);
@@ -1754,6 +1800,10 @@
     bag: { the: 'bag', show: 'Este es bag.', desc: 'Bag quiere decir bolso. Ahí guardamos nuestras cosas.', syl: ['bag'] },
     bed: { the: 'bed', show: 'Esta es bed.', desc: 'Bed quiere decir cama. ¡Ahí dormimos!', syl: ['bed'] },
     hot: { the: 'hot', show: 'Esto es hot.', desc: 'Hot quiere decir caliente. ¡Cuidado, que quema!', syl: ['hot'] },
+    red: { the: 'red', show: 'Mira este color: es red.', syl: ['red'] },
+    arm: { the: 'arm', show: 'Este es arm.', syl: ['arm'] },
+    leg: { the: 'leg', show: 'Esta es leg.', syl: ['leg'] },
+    hand: { the: 'hand', show: 'Esta es hand.', syl: ['hand'] },
     sol: { the: 'el sol', show: 'Este es el sol.', syl: ['sol'] },
     lata: { the: 'la lata', show: 'Esta es una lata.', syl: ['la', 'ta'] },
     lima: { the: 'la lima', show: 'Esta es una lima.', syl: ['li', 'ma'] },
@@ -1764,10 +1814,11 @@
     mesa: 'Esa es una mesa.', 'mamá': 'Esa es mamá.', misa: 'Esa es la iglesia.', sol: 'Ese es el sol.', lata: 'Esa es una lata.',
     lima: 'Esa es una lima.', moto: 'Esa es una moto.', toma: 'Ese es un vaso de jugo.', botella: 'Esa es una botella.', vaso: 'Ese es un vaso.', caja: 'Esa es una cajita de jugo.',
     hat: 'Ese es hat, el sombrero.', bag: 'Ese es bag, el bolso.', bed: 'Esa es bed, la cama.', hot: 'Ese es hot, caliente.',
+    red: 'Ese es red, rojo.', arm: 'Ese es arm, el brazo.', leg: 'Esa es leg, la pierna.', hand: 'Esa es hand, la mano.',
   };
-  const LETTER_NAME = { l: 'ele', a: 'a', t: 'te', m: 'eme', s: 'ese', o: 'o', e: 'e', i: 'i', h: 'hache', b: 'be', d: 'de', g: 'ge', 'á': 'a con tilde' };
+  const LETTER_NAME = { r: 'erre', n: 'ene', l: 'ele', a: 'a', t: 'te', m: 'eme', s: 'ese', o: 'o', e: 'e', i: 'i', h: 'hache', b: 'be', d: 'de', g: 'ge', 'á': 'a con tilde' };
   const ES_PICS = ['mesa', 'mamá', 'misa', 'sol', 'lata', 'lima', 'moto', 'toma', 'botella', 'vaso', 'caja'];
-  const EN_PICS = ['hat', 'bag', 'bed', 'hot'];
+  const EN_PICS = ['hat', 'bag', 'bed', 'hot', 'red', 'arm', 'leg', 'hand'];
   function wgDesc(w) { return WG[w].desc || (lessonOf(w).pics || {})[w]; }
   function wgFinds(w) {
     if (w === 'lata') return [['botella', 'lata', 'caja', 'vaso'], ['vaso', 'caja', 'botella', 'lata'], ['lata', 'vaso', 'caja', 'botella']];
@@ -1784,7 +1835,7 @@
   function wgLetters(w) {
     const t = Array.from(w);
     if (w === 'lata') return ['a', 'm', 't', 'l', 's', 'a'];
-    const pool = (isPrint(w) ? ['h', 'b', 'd', 't', 'o', 'e', 'a', 'g'] : ['m', 's', 'l', 't', 'o', 'e', 'i', 'a']).filter((c) => !t.includes(c) && !(c === 'a' && t.includes('á')));
+    const pool = (isPrint(w) ? ['h', 'b', 'd', 't', 'o', 'e', 'a', 'g', 'r', 'n', 'm', 'l'] : ['m', 's', 'l', 't', 'o', 'e', 'i', 'a']).filter((c) => !t.includes(c) && !(c === 'a' && t.includes('á')));
     const all = t.concat(pool.slice(0, 6 - t.length));
     // mezcla fija (siempre igual para cada palabra)
     let h = 7; Array.from(w).forEach((c) => (h = (h * 31 + c.charCodeAt(0)) % 997));
@@ -1812,7 +1863,7 @@
       busca: `Busca ${W.the}.`,
       letters: `Ahora vamos a armar ${w} con letras. ${want[0]}`, want,
       wrongs: want.map((x, k) => `Mmm, esa no. Busca la ${nm(t[k])}.`), wrong: LT.wrong,
-      names: t.map(nm), spell: isPrint(w) ? t.map(nm).join('... ') + '... ¡' + w + '!' : spell(w), built: `¡Armaste ${w}!`,
+      names: t.map(nm), spell: spell(w), built: `¡Armaste ${w}!`,
       write: `Escribe ${w}${isPrint(w) ? '' : ' en cursiva'}. Cada vez que la escribas, ganas latas para la torre.`,
       hint1: LT.hint1, won: '¡Ganaste dos latas! Ahora la otra.', wonLast: '¡Ganaste dos latas! Ahora la última.', won2: LT.won2,
       tower: LT.tower, pum: LT.pum, allDown: LT.allDown,
@@ -2144,12 +2195,12 @@
     S.specials = S.specials || {};
     instruction('Escoge una palabra para jugar');
     LESSONS.forEach((l, r) => {
-      const y = 250 + r * 215;
-      el('text', { x: 90, y: y - 4, 'font-size': 32, 'font-weight': 900, fill: C_INK, text: l.name }, L.scene);
-      el('text', { x: 90, y: y + 34, 'font-size': 26, 'font-weight': 800, fill: '#7a6a55', text: l.lang === 'en' ? 'Inglés' : 'Español' }, L.scene);
+      const y = 222 + r * 172;
+      el('text', { x: 90, y: y - 4, 'font-size': 30, 'font-weight': 900, fill: C_INK, text: l.name }, L.scene);
+      el('text', { x: 90, y: y + 30, 'font-size': 24, 'font-weight': 800, fill: '#7a6a55', text: l.lang === 'en' ? 'Inglés' : 'Español' }, L.scene);
       l.words.forEach((w, i) => {
-        const x = 470 + i * 220;
-        const g = el('g', { transform: `translate(${x},${y})` }, L.scene);
+        const x = 460 + i * 196;
+        const g = el('g', { transform: `translate(${x},${y}) scale(.86)` }, L.scene);
         const inner = el('g', { cls: 'press' }, g);
         const played = S.specials[w];
         el('rect', { x: -100, y: -95, width: 200, height: 190, rx: 26, fill: '#fff', stroke: played ? C_GOLD : '#e1d6c0', 'stroke-width': played ? 7 : 4 }, inner);
@@ -2159,7 +2210,7 @@
         onTap(g, () => gGo(w, 0));
       });
     });
-    button(L.scene, { x: 120, y: 820, w: 110, h: 110, fill: 'rgba(255,255,255,.9)', icon: 'house', iconColor: '#7a6a55', onTap: () => go('map') });
+    button(L.scene, { x: 1480, y: 820, w: 110, h: 110, fill: 'rgba(255,255,255,.9)', icon: 'house', iconColor: '#7a6a55', onTap: () => go('map') });
     later(400, () => say('Escoge una palabra para jugar.'));
   };
   SCREENS.casita = function () {
@@ -2170,13 +2221,13 @@
     // la manada
     const team = ['main', ...S.friends.filter((c) => c !== 'main')];
     const pups = {};
-    const px = [1180, 1370, 1510, 990, 1290];
+    const px = LESSONS.length > 3 ? [1110, 1290, 1530, 955, 1410] : [1180, 1370, 1510, 990, 1290];
     team.forEach((c, i) => { pups[c] = puppy(L.scene, px[i] || 1300, 800 + (i ? 15 : 0), i ? 0.52 : 0.72, c); });
     const compact = LESSONS.length > 2;
     LESSONS.forEach((l, r) => {
-      const y = compact ? 200 + r * 195 : 260 + r * 250, cw = compact ? 176 : 200, gap = compact ? 18 : 26, x0 = 130;
-      el('text', { x: x0 - 10, y: y - (compact ? 82 : 105), 'font-size': compact ? 21 : 24, 'font-weight': 900, fill: '#8a6236', text: `${l.title} · trucos de ${PUP_NAME[l.star] === 'tu perrito' ? 'tu perrito' : PUP_NAME[l.star]}` }, L.scene);
-      const ch = compact ? 140 : 176;
+      const y = LESSONS.length > 3 ? 192 + r * 172 : compact ? 200 + r * 195 : 260 + r * 250, cw = compact ? 176 : 200, gap = compact ? 18 : 26, x0 = 130;
+      el('text', { x: x0 - 10, y: y - (LESSONS.length > 3 ? 70 : compact ? 82 : 105), 'font-size': compact ? 21 : 24, 'font-weight': 900, fill: '#8a6236', text: `${l.title} · trucos de ${PUP_NAME[l.star] === 'tu perrito' ? 'tu perrito' : PUP_NAME[l.star]}` }, L.scene);
+      const ch = LESSONS.length > 3 ? 116 : compact ? 140 : 176;
       el('rect', { x: x0 - 10, y: y + ch / 2 + 4, width: l.words.length * (cw + gap), height: 14, rx: 6, fill: '#b7895a' }, L.scene);
       l.tricks.forEach((t, i) => {
         const w = l.words[i];
@@ -2263,7 +2314,7 @@
   function allPhrases() {
     const out = new Set();
     const sub = (t, star) => star === 'main' ? t : t.replace(/Tu perrito/g, PUP_NAME[star]).replace(/tu perrito/g, PUP_NAME[star]);
-    const stars = ['main', 'canela', 'coco'];
+    const stars = ['main', 'canela', 'coco', 'bingo'];
     const add = (t, ss) => (ss || stars).forEach((st) => out.add(sub(t, st)));
     add('¡Hola, Milana! ¡Vamos a jugar!');
     add('Toca la huellita que brilla para la siguiente palabra.');
@@ -2275,13 +2326,13 @@
       'Esta es tu casita con tu manada. Toca un truco para verlo otra vez.'].forEach((t) => add(t));
     WARM.slice(1).forEach((it) => add('Ahora unimos la m: ' + it + '.'));
     LESSONS.forEach((l) => {
-      const ss = l.id === 'l1' ? ['main'] : l.id === 'l2' ? ['canela'] : ['canela', 'coco'];
+      const ss = l.id === 'l1' ? ['main'] : l.id === 'l2' ? ['canela'] : l.id === 'l3' ? ['canela', 'coco'] : ['canela', 'coco', 'bingo'];
       const W = l.words;
       add(`¡Terminaste las ${['', 'una', 'dos', 'tres', 'cuatro', 'cinco'][W.length]} palabras! Toca la estrella para la fiesta.`, ss);
       add(lessonIntro(l), ss);
       add(l.friendSay, ss);
       add('¡Qué orgullo! Milana leyó y escribió ' + W.slice(0, -1).join(', ') + ' y ' + W[W.length - 1] + '.', ss);
-      l.tricks.forEach((t, i) => { add(`¡Aprendió a ${t.verb}!`, ss); out.add(`${PUP_NAME[ss[0]] === 'tu perrito' ? '' : PUP_NAME[ss[0]] + '. '}${t.name}. Palabra: ${W[i]}.`); if (ss[1]) out.add(`${PUP_NAME[ss[1]]}. ${t.name}. Palabra: ${W[i]}.`); });
+      l.tricks.forEach((t, i) => { add(`¡Aprendió a ${t.verb}!`, ss); out.add(`${PUP_NAME[ss[0]] === 'tu perrito' ? '' : PUP_NAME[ss[0]] + '. '}${t.name}. Palabra: ${W[i]}.`); ss.slice(1).forEach((q) => out.add(`${PUP_NAME[q]}. ${t.name}. Palabra: ${W[i]}.`)); });
       W.forEach((word) => {
         add(`Tu perrito busca la palabra ${word}. ¿Dónde está?`, stars);
         add(`¡Sí! Aquí dice ${word}.`); add('Mmm. Escucha otra vez: ' + word); add('Mira la que brilla. Ahí dice ' + word + '.');
