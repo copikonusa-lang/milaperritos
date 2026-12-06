@@ -90,8 +90,30 @@
         { id: 'girar', name: 'Dar vueltas', verb: 'dar vueltas' },
       ],
     },
+    {
+      id: 'l5', name: 'Misión 5', title: 'Misión 5 · Navidad', sub: 'Inglés · letra de imprenta', badge: 'Navidad',
+      words: ['gift', 'gold', 'star', 'song', 'milk'], warmup: false, lang: 'en',
+      star: 'sherf',
+      friend: 'sherf', friendName: 'Sherf', friendSay: '¡Llegó Sherf, tu perro golden! Hoy te acompaña en la misión de Navidad.',
+      distract: { 'gift': 'milk', 'milk': 'gift', 'gold': 'song', 'song': 'gold', 'star': 'song' },
+      intro: 'Misión 5, la misión de Navidad. Hoy aprendemos gift, gold, star, song y milk. ¡Con cada palabra vamos a decorar el arbolito!',
+      pics: {
+        'gift': 'Gift quiere decir regalo. ¡Como los regalos de Navidad!',
+        'gold': 'Gold quiere decir oro, dorado. ¡Brilla mucho!',
+        'star': 'Star quiere decir estrella. ¡Como la estrella del arbolito!',
+        'song': 'Song quiere decir canción. ¡Vamos a cantar!',
+        'milk': 'Milk quiere decir leche. ¡La leche con galletas para Santa!',
+      },
+      tricks: [
+        { id: 'patita', name: 'Dar la patita', verb: 'dar la patita' },
+        { id: 'saltar', name: 'Saltar', verb: 'saltar' },
+        { id: 'rodar', name: 'Rodar', verb: 'rodar' },
+        { id: 'bailar', name: 'Bailar', verb: 'bailar' },
+        { id: 'girar', name: 'Dar vueltas', verb: 'dar vueltas' },
+      ],
+    },
   ];
-  const LATEST = 'l4';
+  const LATEST = 'l5';
   const EN_WORDS = new Set(LESSONS.filter((l) => l.lang === 'en').flatMap((l) => l.words));
   const PRINT_WORDS = EN_WORDS;
   function lessonOf(word) { return LESSONS.find((l) => l.words.includes(word)) || LESSONS[0]; }
@@ -441,10 +463,11 @@
     canela: { body: '#c9743a', dark: '#b5652f', ear: '#6e3b1a', light: '#f3c9a0', tail: '#a85a28' },
     coco: { body: '#f2ece2', dark: '#ddd2c0', ear: '#4a3a30', light: '#ffffff', tail: '#d8ccb8' },
     bingo: { body: '#a7afb8', dark: '#929ba5', ear: '#4b525a', light: '#eef1f4', tail: '#868f99' },
+    sherf: { body: '#dc9d45', dark: '#c4863a', ear: '#b06f28', light: '#f6dba8', tail: '#c98a3c' },
     luna: { body: '#4a4550', dark: '#3a3540', ear: '#24212a', light: '#f4efe8', tail: '#3a3540' },
   };
-  const COLLAR = { main: '#e25555', canela: C_PURPLE, coco: C_BLUE, bingo: C_GREEN, luna: '#ff7eb6' };
-  const PUP_NAME = { main: 'tu perrito', canela: 'Canela', coco: 'Coco', bingo: 'Bingo', luna: 'Luna' };
+  const COLLAR = { main: '#e25555', canela: C_PURPLE, coco: C_BLUE, bingo: C_GREEN, luna: '#ff7eb6', sherf: '#e63946' };
+  const PUP_NAME = { main: 'tu perrito', canela: 'Canela', coco: 'Coco', bingo: 'Bingo', luna: 'Luna', sherf: 'Sherf' };
   function puppy(parent, x, y, s, coatName) {
     coatName = coatName || LES.star || 'main';
     const coat = COATS[coatName];
@@ -498,6 +521,7 @@
     el('path', { d: 'M-17 30 Q -8 41 0 30 Q 8 41 17 30', fill: 'none', stroke: '#2b1d12', 'stroke-width': 3.6, 'stroke-linecap': 'round' }, head);
     const tongue = el('path', { cls: 'tongue', d: 'M-10 35 Q 0 66 10 35Z', fill: C_PINK, opacity: 0 }, head);
     const ball = el('circle', { cx: 0, cy: 44, r: 18, fill: C_BLUE, opacity: 0 }, head);
+    if (isXmas()) addXmasHat(head);
 
     const P = {
       root, anim, tail, head, legR, earL, earR, x, y, s,
@@ -671,6 +695,38 @@
       el('path', { d: 'M -70 140 L -70 60 Q -100 20 -120 -20 Q -132 -46 -112 -54 Q -94 -60 -80 -36 L -60 -6 L -64 -110 Q -64 -132 -44 -132 Q -26 -132 -26 -110 L -22 -30 L -20 -150 Q -20 -172 0 -172 Q 20 -172 20 -150 L 20 -30 L 26 -130 Q 28 -150 46 -150 Q 64 -150 64 -128 L 60 -24 L 70 -96 Q 74 -116 90 -114 Q 106 -112 104 -92 L 96 20 Q 90 80 60 100 L 60 140 Z', fill: '#f6c9a0', stroke: '#c98b5e', 'stroke-width': 7, 'stroke-linejoin': 'round' }, f);
       el('rect', { x: -80, y: 120, width: 150, height: 34, rx: 10, fill: '#9c6ade', stroke: '#5e3a9a', 'stroke-width': 5 }, f);
       el('path', { d: 'M -30 40 Q 0 60 40 40', fill: 'none', stroke: '#c98b5e', 'stroke-width': 5, 'stroke-linecap': 'round' }, f);
+    } else if (word === 'gift') {
+      el('rect', { x: -120, y: -40, width: 240, height: 170, rx: 14, fill: '#e63946', stroke: '#9a1f2a', 'stroke-width': 7 }, f);
+      el('rect', { x: -135, y: -90, width: 270, height: 60, rx: 12, fill: '#f0525e', stroke: '#9a1f2a', 'stroke-width': 7 }, f);
+      el('rect', { x: -20, y: -90, width: 40, height: 220, fill: '#ffd23f', stroke: '#c9971c', 'stroke-width': 4 }, f);
+      el('path', { d: 'M 0 -90 C -60 -170 -110 -100 0 -90 C 110 -100 60 -170 0 -90 Z', fill: '#ffd23f', stroke: '#c9971c', 'stroke-width': 6 }, f);
+      el('circle', { cx: 0, cy: -92, r: 14, fill: '#ffc107', stroke: '#c9971c', 'stroke-width': 4 }, f);
+    } else if (word === 'gold') {
+      const sh = el('g', { cls: 'rays' }, f);
+      for (let i = 0; i < 8; i++) el('rect', { x: -5, y: -175, width: 10, height: 34, rx: 5, fill: '#ffe680', transform: `rotate(${i * 45})` }, sh);
+      el('path', { d: 'M -120 60 L -80 -20 L 80 -20 L 120 60 Z', fill: '#ffc93c', stroke: '#b8860b', 'stroke-width': 7, 'stroke-linejoin': 'round' }, f);
+      el('path', { d: 'M -80 -20 L 80 -20 L 60 -40 L -60 -40 Z', fill: '#ffe07a', stroke: '#b8860b', 'stroke-width': 6, 'stroke-linejoin': 'round' }, f);
+      [[-70, 100], [0, 110], [70, 100], [-35, 80], [35, 80]].forEach(([cx, cy]) => { el('ellipse', { cx, cy, rx: 34, ry: 14, fill: '#ffd23f', stroke: '#b8860b', 'stroke-width': 5 }, f); });
+      el('path', { d: 'M -60 30 L -40 0', stroke: '#fff', 'stroke-width': 8, 'stroke-linecap': 'round', opacity: 0.7 }, f);
+    } else if (word === 'star') {
+      const sh = el('g', { cls: 'rays' }, f);
+      for (let i = 0; i < 10; i++) el('rect', { x: -5, y: -185, width: 10, height: 30, rx: 5, fill: '#ffe680', transform: `rotate(${i * 36 + 18})` }, sh);
+      const s = star(f, 0, 0, 150, '#ffd23f'); s.setAttribute('stroke', '#e0a800'); s.setAttribute('stroke-width', 8);
+      el('circle', { cx: -26, cy: -6, r: 9, fill: '#5a3a1c' }, f); el('circle', { cx: 26, cy: -6, r: 9, fill: '#5a3a1c' }, f);
+      el('path', { d: 'M -20 20 Q 0 38 20 20', fill: 'none', stroke: '#5a3a1c', 'stroke-width': 6, 'stroke-linecap': 'round' }, f);
+    } else if (word === 'song') {
+      el('path', { d: 'M -60 80 L -60 -100 L 90 -130 L 90 50', fill: 'none', stroke: '#6a3fc0', 'stroke-width': 16, 'stroke-linejoin': 'round' }, f);
+      el('path', { d: 'M -60 -100 L 90 -130 L 90 -90 L -60 -60 Z', fill: '#6a3fc0' }, f);
+      el('ellipse', { cx: -90, cy: 85, rx: 40, ry: 30, fill: '#9c6ade', stroke: '#6a3fc0', 'stroke-width': 6, transform: 'rotate(-20 -90 85)' }, f);
+      el('ellipse', { cx: 60, cy: 55, rx: 40, ry: 30, fill: '#9c6ade', stroke: '#6a3fc0', 'stroke-width': 6, transform: 'rotate(-20 60 55)' }, f);
+      [[-150, -40], [140, -40], [150, 100]].forEach(([x, y]) => el('path', { d: `M ${x} ${y - 20} Q ${x + 20} ${y} ${x} ${y + 20}`, fill: 'none', stroke: '#ffb703', 'stroke-width': 7, 'stroke-linecap': 'round' }, f));
+    } else if (word === 'milk') {
+      el('path', { d: 'M -80 -140 L 80 -140 L 66 120 Q 0 134 -66 120 Z', fill: '#eef6fb', stroke: '#9fb4c8', 'stroke-width': 7, 'stroke-linejoin': 'round' }, f);
+      el('path', { d: 'M -76 -100 L 76 -100 L 66 120 Q 0 134 -66 120 Z', fill: '#ffffff' }, f);
+      el('path', { d: 'M -76 -100 Q -40 -84 0 -100 Q 40 -116 76 -100', fill: 'none', stroke: '#dfe9f1', 'stroke-width': 6 }, f);
+      el('path', { d: 'M -50 -60 L -54 90', stroke: '#e3eef6', 'stroke-width': 12, 'stroke-linecap': 'round' }, f);
+      el('circle', { cx: 120, cy: 100, r: 44, fill: '#d9a066', stroke: '#9a6a36', 'stroke-width': 5 }, f);
+      [[-14, -10], [10, 6], [-4, 22], [18, -18]].forEach(([dx, dy]) => el('circle', { cx: 120 + dx, cy: 100 + dy, r: 6, fill: '#5a3a1c' }, f));
     } else if (word === 'lata') {
       el('path', { d: 'M -20 -150 L -10 -150 L 6 -118', fill: 'none', stroke: '#ff6fa5', 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, f);
       el('ellipse', { cx: 0, cy: 100, rx: 62, ry: 14, fill: '#9aa6b1' }, f);
@@ -871,9 +927,10 @@
   // ---------------------------------------------------------------- Mapa del parque
   const NODE_POS = [{ x: 250, y: 690 }, { x: 610, y: 520 }, { x: 980, y: 640 }, { x: 1290, y: 440 }, { x: 1450, y: 250 }];
   const NODE_POS6 = [{ x: 320, y: 690 }, { x: 570, y: 500 }, { x: 830, y: 660 }, { x: 1070, y: 480 }, { x: 1290, y: 640 }, { x: 1460, y: 300 }];
+  const NODE_POSX = [{ x: 220, y: 700 }, { x: 450, y: 520 }, { x: 690, y: 690 }, { x: 920, y: 510 }, { x: 1095, y: 690 }, { x: 1200, y: 360 }];
   function nodesFor(l) {
     const keys = l.warmup ? ['warmup', ...l.words, 'party'] : [...l.words, 'party'];
-    const pos = keys.length > 5 ? NODE_POS6 : NODE_POS;
+    const pos = l.id === 'l5' ? NODE_POSX : keys.length > 5 ? NODE_POS6 : NODE_POS;
     return keys.map((k, i) => ({ key: k, x: pos[i].x, y: pos[i].y }));
   }
   function mapPath(nodes) {
@@ -886,14 +943,15 @@
     }
     return d;
   }
-  function nodeDone(k) { return k === 'warmup' ? S.warmup : k === 'party' ? (S.friends.includes(LES.friend)) : S.progress[k].done; }
+  function nodeDone(k) { return k === 'warmup' ? S.warmup : k === 'party' ? (isXmas() ? !!S.xmasDone : S.friends.includes(LES.friend)) : S.progress[k].done; }
   function nextNode() {
     if (LES.warmup && !S.warmup) return 'warmup';
     for (const w of WORDS) if (!S.progress[w].done) return w;
     return 'party';
   }
   SCREENS.map = function () {
-    bgPark({ ground: 330, noSun: false });
+    if (isXmas()) bgPark({ ground: 330, sky: '#cfe3f5', grass: '#eef4f8', grass2: '#e0eaf2', noSun: true }); else bgPark({ ground: 330, noSun: false });
+    if (isXmas()) snow(L.scene, 36);
     // camino
     const d = mapPath(nodesFor(LES));
     el('path', { d, fill: 'none', stroke: '#efe0b4', 'stroke-width': 70, 'stroke-linecap': 'round' }, L.scene);
@@ -903,18 +961,18 @@
     const NODES = nodesFor(LES);
     // selector de misiones
     LESSONS.forEach((l, i) => {
-      const on = l.id === LES.id, fin = lessonDone(l) && S.friends.includes(l.friend);
-      const bx = 112 + i * 196, by = 200;
+      const on = l.id === LES.id, fin = lessonDone(l) && (l.id === 'l5' ? !!S.xmasDone : S.friends.includes(l.friend));
+      const bx = 96 + i * 172, by = 200;
       const b = el('g', { transform: `translate(${bx},${by})` }, L.scene);
       const bi = el('g', { cls: 'press' }, b);
-      el('rect', { x: -92, y: -40, width: 184, height: 80, rx: 40, fill: on ? C_ORANGE : 'rgba(255,255,255,.9)', stroke: on ? 'none' : '#e1d6c0', 'stroke-width': 3 }, bi);
-      el('text', { x: fin ? -12 : 0, y: -4, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 900, fill: on ? '#fff' : C_INK, text: l.name }, bi);
-      el('text', { x: fin ? -12 : 0, y: 24, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: on ? '#fff' : '#7a6a55', text: l.lang === 'en' ? 'Inglés' : 'Español' }, bi);
-      if (fin) star(bi, 68, 0, 16, C_GOLD);
+      el('rect', { x: -82, y: -40, width: 164, height: 80, rx: 40, fill: on ? C_ORANGE : 'rgba(255,255,255,.9)', stroke: on ? 'none' : '#e1d6c0', 'stroke-width': 3 }, bi);
+      el('text', { x: fin ? -12 : 0, y: -4, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 900, fill: on ? '#fff' : C_INK, text: l.name }, bi);
+      el('text', { x: fin ? -12 : 0, y: 24, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 800, fill: on ? '#fff' : '#7a6a55', text: l.badge || (l.lang === 'en' ? 'Inglés' : 'Español') }, bi);
+      if (fin) star(bi, 62, 0, 15, C_GOLD);
       onTap(b, () => { if (!on) { setLesson(l.id); go('map'); } });
     });
     {
-      const sp = el('g', { transform: 'translate(930,200)' }, L.scene);
+      const sp = el('g', { transform: 'translate(1000,200)' }, L.scene);
       const si = el('g', { cls: S.specials && Object.keys(S.specials).length > 1 ? '' : 'pulse' }, sp);
       el('rect', { x: -130, y: -44, width: 260, height: 88, rx: 44, fill: '#fff4c9', stroke: C_GOLD, 'stroke-width': 6 }, si);
       canShape(si, -88, 34, 0.36, { color: C_GOLD });
@@ -945,18 +1003,39 @@
       }
       onTap(g, () => {
         if (n.key === 'warmup') go('warmup');
-        else if (n.key === 'party') go('party');
+        else if (n.key === 'party') go(isXmas() ? 'xmasParty' : 'party');
         else go('mission', { word: n.key, station: 0 });
       });
     });
     const at = NODES.find((n) => n.key === nxt) || NODES[0];
-    const pup = puppy(L.scene, at.x + (at.x > 1350 ? -150 : 150), at.y + 70, 0.55);
+    const pup = puppy(L.scene, at.x + (at.x > 1350 || (isXmas() && at.key === 'party') ? -150 : 150), at.y + 70, 0.55);
     pup.hop();
+    let xmasBusy = false;
+    if (isXmas()) {
+      const doneW = WORDS.filter((w) => S.progress[w].done);
+      S.tree = S.tree || [];
+      const fresh = doneW.filter((w) => !S.tree.includes(w));
+      const T = xmasTree(L.scene, 1465, 790, 0.92, new Set(doneW.filter((w) => S.tree.includes(w))));
+      const needArrive = !S.friends.includes('sherf');
+      if (needArrive || fresh.length) xmasBusy = true;
+      const decorate = (i) => {
+        if (i >= fresh.length) { if (fresh.length && WORDS.every((w) => S.progress[w].done) && !S.xmasDone) later(300, () => say(XMAS.ready)); else if (needArrive) later(300, () => say(lessonIntro(LES))); return; }
+        const w = fresh[i], gD = T.D[w];
+        S.tree.push(w); save();
+        if (w === 'star') { /* quita la silueta */ T.g.querySelectorAll('path[stroke-dasharray]').forEach((n) => n.remove()); }
+        tween(700, (k) => gD.setAttribute('opacity', k));
+        fxStars(1440, w === 'star' ? 410 : 650); SFX.sparkle(); pup.happy();
+        if (w === 'song') jingle(0.3);
+        say(XMAS_SAY[w], { onend: () => later(500, () => decorate(i + 1)) });
+      };
+      if (needArrive) { S.friends.push('sherf'); save(); pup.root && pup.root.setAttribute('opacity', 0); const pr = pup.root || null; later(700, () => sherfArrive(() => { if (pr) tween(400, (k) => pr.setAttribute('opacity', k)); decorate(0); })); }
+      else if (fresh.length) later(900, () => decorate(0));
+    }
     bottomBar({ park: false });
     button(L.scene, { x: 120, y: 820, w: 110, h: 110, fill: 'rgba(255,255,255,.9)', icon: 'house', iconColor: C_ORANGE, onTap: () => go('casita') });
     const nW = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco'][WORDS.length];
     instruction(nxt === 'party' ? '¡Lo lograste! Toca la estrella para la fiesta' : 'Toca la huellita que brilla');
-    if (!(S.specials && Object.keys(S.specials).length > 1)) later(500, () => say(LT.special)); else later(500, () => say(nxt === 'party' ? `¡Terminaste las ${nW} palabras! Toca la estrella para la fiesta.` : (nxt === WORDS[0] && S.progress[nxt].find == null) ? lessonIntro(LES) : nxt === 'warmup' ? 'Primero vamos a calentar con la letra m. Toca la huellita que brilla.' : 'Toca la huellita que brilla para la siguiente palabra.'));
+    if (xmasBusy) {} else if (!(S.specials && Object.keys(S.specials).length > 1)) later(500, () => say(LT.special)); else later(500, () => say(nxt === 'party' ? `¡Terminaste las ${nW} palabras! Toca la estrella para la fiesta.` : (nxt === WORDS[0] && S.progress[nxt].find == null) ? lessonIntro(LES) : nxt === 'warmup' ? 'Primero vamos a calentar con la letra m. Toca la huellita que brilla.' : 'Toca la huellita que brilla para la siguiente palabra.'));
   };
   function star(g, x, y, r, color) {
     let d = '';
@@ -1588,6 +1667,7 @@
 
   // ---------------------------------------------------------------- Gran fiesta canina
   SCREENS.party = function () {
+    if (isXmas()) return SCREENS.xmasParty();
     bgPark({ sky: '#e9e1fb', ground: 700, sun: '#ffd66b' });
     const pup = puppy(L.scene, 760, 820, 0.8);
     const FR = LES.friend;
@@ -1673,6 +1753,178 @@
   };
 
   // ---------------------------------------------------------------- Mi casita (álbum de trucos)
+  // ================================================================== MISIÓN 5 · NAVIDAD (arbolito, Sherf y fiesta con su nombre)
+  const XMAS_SAY = {
+    gift: '¡Mira el arbolito! Gift puso regalos debajo.',
+    gold: '¡Gold llenó el arbolito de esferas doradas!',
+    star: '¡Star puso la estrella en la punta del arbolito!',
+    song: '¡Song prendió las lucecitas y sonó la música de Navidad!',
+    milk: '¡Milk dejó leche con galletas para Santa!',
+  };
+  const XMAS = {
+    ready: '¡El arbolito está listo! Toca la estrella para la fiesta de Navidad.',
+    arrive: '¡Llegó Sherf, tu perro golden! Hoy te acompaña en la misión de Navidad.',
+    gifts: '¡Fiesta de Navidad! Abre los regalos. En cada uno hay una palabra.',
+    sky: '¡Mira el cielo! Toca las estrellas, una por una.',
+    name: '¡Milana! ¡Las estrellas escribieron tu nombre!',
+    final: '¡Feliz Navidad, Milana! ¡Eres una estrella, como la estrella del arbolito! Sherf y toda tu manada están felices.',
+    proud: '¡Qué orgullo! Milana leyó y escribió gift, gold, star, song y milk.',
+  };
+  function isXmas() { return LES && LES.id === 'l5'; }
+  function jingle(delay) {
+    // Jingle Bells (dominio público)
+    const E = 659, G = 784, C = 523, D = 587, F = 698;
+    const n = [[E, 1], [E, 1], [E, 2], [E, 1], [E, 1], [E, 2], [E, 1], [G, 1], [C, 1.5], [D, 0.5], [E, 4]];
+    let t = delay || 0;
+    n.forEach(([f, d]) => { SFX.tone(f, d * 0.2, 'triangle', 0.09, t); SFX.tone(f * 2, d * 0.12, 'sine', 0.03, t); t += d * 0.22; });
+    return t;
+  }
+  function snow(parent, n) {
+    const g = el('g', { 'pointer-events': 'none' }, parent);
+    for (let i = 0; i < (n || 40); i++) {
+      const c = el('circle', { cls: 'snow', cx: (i * 397) % 1600, cy: -30, r: 4 + (i % 4) * 2, fill: '#fff', opacity: 0.85 }, g);
+      c.style.animationDuration = 7 + (i % 6) * 1.6 + 's';
+      c.style.animationDelay = -((i * 1.37) % 10) + 's';
+    }
+    return g;
+  }
+  // arbolito: devuelve los grupos de cada adorno para animarlos
+  function xmasTree(parent, x, y, sc, have) {
+    const g = el('g', { transform: `translate(${x},${y}) scale(${sc})` }, parent);
+    el('ellipse', { cx: 0, cy: 6, rx: 150, ry: 18, fill: 'rgba(0,0,0,.12)' }, g);
+    el('rect', { x: -22, y: -50, width: 44, height: 56, rx: 6, fill: '#8a5a32', stroke: '#5a3a1c', 'stroke-width': 5 }, g);
+    [[-150, -40, 150, -40, 0, -190], [-125, -140, 125, -140, 0, -280], [-95, -230, 95, -230, 0, -360]].forEach(([a, b, c, d, e, f]) =>
+      el('path', { d: `M ${a} ${b} Q ${(a + e) / 2 - 10} ${(b + f) / 2} ${e} ${f} Q ${(c + e) / 2 + 10} ${(d + f) / 2} ${c} ${d} Q 0 ${b + 22} ${a} ${b} Z`, fill: '#2f9e5b', stroke: '#1f6e3e', 'stroke-width': 6, 'stroke-linejoin': 'round' }, g));
+    const D = {};
+    // song: lucecitas
+    D.song = el('g', { opacity: have.has('song') ? 1 : 0 }, g);
+    const lc = ['#ff5e7e', '#ffd23f', '#5ec8ff', '#9cf06a', '#ff9f43'];
+    [[-110, -70, 110, -70], [-90, -165, 90, -165], [-62, -255, 62, -255]].forEach(([a, b, c], k) => {
+      el('path', { d: `M ${a} ${b} Q 0 ${b + 30} ${c} ${b}`, fill: 'none', stroke: '#3b3b3b', 'stroke-width': 3 }, D.song);
+      for (let i = 0; i <= 5; i++) { const t = i / 5, px = a + (c - a) * t, py = b + 30 * 2 * t * (1 - t) * 1; const bl = el('circle', { cx: px, cy: py + 4, r: 9, fill: lc[(i + k) % 5], cls: 'twinkle' }, D.song); bl.style.animationDelay = ((i + k) % 3) * 0.4 + 's'; }
+    });
+    [[150, -300], [-160, -250], [175, -180]].forEach(([nx, ny]) => el('text', { x: nx, y: ny, 'font-size': 54, 'font-weight': 900, fill: '#9c6ade', cls: 'floaty', text: '♪' }, D.song));
+    // gold: esferas doradas
+    D.gold = el('g', { opacity: have.has('gold') ? 1 : 0 }, g);
+    [[-80, -55], [40, -60], [100, -95], [-40, -120], [-70, -175], [60, -150], [10, -215], [-30, -290], [40, -270]].forEach(([bx, by]) => {
+      el('line', { x1: bx, y1: by - 18, x2: bx, y2: by - 26, stroke: '#a07a20', 'stroke-width': 4 }, D.gold);
+      el('circle', { cx: bx, cy: by, r: 17, fill: '#ffc93c', stroke: '#c9971c', 'stroke-width': 4 }, D.gold);
+      el('circle', { cx: bx - 5, cy: by - 6, r: 5, fill: '#fff', opacity: 0.7 }, D.gold);
+    });
+    // star: estrella en la punta (o su silueta punteada)
+    if (!have.has('star')) { const ph = star(g, 0, -378, 46, 'rgba(255,255,255,.5)'); ph.setAttribute('stroke', '#c9b27a'); ph.setAttribute('stroke-width', 4); ph.setAttribute('stroke-dasharray', '8 8'); }
+    D.star = el('g', { opacity: have.has('star') ? 1 : 0 }, g);
+    const sr = el('g', { cls: 'rays', transform: 'translate(0,-378)' }, D.star);
+    for (let i = 0; i < 8; i++) el('rect', { x: -4, y: -86, width: 8, height: 26, rx: 4, fill: '#ffe680', transform: `rotate(${i * 45})` }, sr);
+    const sp = star(D.star, 0, -378, 50, '#ffd23f'); sp.setAttribute('stroke', '#e0a800'); sp.setAttribute('stroke-width', 5);
+    // gift: regalos debajo
+    D.gift = el('g', { opacity: have.has('gift') ? 1 : 0 }, g);
+    [[-120, '#e63946', '#ffd23f', 70], [0, '#3d8bd8', '#fff', 56], [105, '#9c6ade', '#ffd23f', 64]].forEach(([gx, c1, c2, s]) => {
+      el('rect', { x: gx - s / 2, y: -s + 4, width: s, height: s, rx: 6, fill: c1, stroke: 'rgba(0,0,0,.25)', 'stroke-width': 3 }, D.gift);
+      el('rect', { x: gx - 6, y: -s + 4, width: 12, height: s, fill: c2 }, D.gift);
+      el('path', { d: `M ${gx} ${-s + 4} C ${gx - 26} ${-s - 22} ${gx - 30} ${-s + 4} ${gx} ${-s + 4} C ${gx + 30} ${-s + 4} ${gx + 26} ${-s - 22} ${gx} ${-s + 4} Z`, fill: c2, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 2 }, D.gift);
+    });
+    // milk: leche con galletas para Santa
+    D.milk = el('g', { opacity: have.has('milk') ? 1 : 0 }, g);
+    el('ellipse', { cx: -215, cy: -4, rx: 70, ry: 14, fill: '#fff', stroke: '#c9c0b0', 'stroke-width': 3 }, D.milk);
+    el('path', { d: 'M -250 -80 L -220 -80 L -224 -8 L -246 -8 Z', fill: '#fdfdfd', stroke: '#9fb4c8', 'stroke-width': 4 }, D.milk);
+    el('path', { d: 'M -249 -64 L -221 -64 L -224 -8 L -246 -8 Z', fill: '#ffffff' }, D.milk);
+    [[-190, -14], [-172, -24]].forEach(([cx, cy]) => { el('circle', { cx, cy, r: 18, fill: '#d9a066', stroke: '#9a6a36', 'stroke-width': 3 }, D.milk); [[-6, -4], [5, 3], [-2, 7]].forEach(([dx, dy]) => el('circle', { cx: cx + dx, cy: cy + dy, r: 3, fill: '#5a3a1c' }, D.milk)); });
+    return { g, D };
+  }
+  function addXmasHat(head) {
+    const h = el('g', { transform: 'translate(6,-52) rotate(12)' }, head);
+    el('path', { d: 'M -62 8 Q 0 -150 70 -60 Q 40 -40 58 6 Z', fill: '#e63946', stroke: '#a51f2c', 'stroke-width': 4, 'stroke-linejoin': 'round' }, h);
+    el('rect', { x: -70, y: -6, width: 136, height: 26, rx: 13, fill: '#fff', stroke: '#e3e3e3', 'stroke-width': 3 }, h);
+    el('circle', { cx: 74, cy: -62, r: 17, fill: '#fff', stroke: '#e3e3e3', 'stroke-width': 3 }, h);
+  }
+  // llegada de Sherf al mapa de Navidad
+  function sherfArrive(done) {
+    const pup = puppy(L.fx, -200, 820, 0.7, 'sherf');
+    SFX.puppies(5, 0.1);
+    pup.moveTo(560, 800, 1600, () => {
+      pup.happy(); fxHearts(560, 560, 6); SFX.fanfare();
+      say(XMAS.arrive, { onend: () => later(400, () => { pup.moveTo(1800, 820, 1400, () => { done && done(); }); }) });
+    });
+  }
+  SCREENS.xmasParty = function () {
+    bgPark({ sky: '#1d2b55', ground: 700, grass: '#e9f1f7', grass2: '#d6e4ee', noSun: true });
+    snow(L.scene, 50);
+    const T = xmasTree(L.scene, 1330, 700, 1.15, new Set(['gift', 'gold', 'star', 'song', 'milk']));
+    const team = ['main', ...S.friends.filter((c) => c !== 'main' && c !== 'sherf')];
+    const sherf = puppy(L.scene, 300, 830, 0.8, 'sherf');
+    const pack = team.map((c, i) => puppy(L.scene, 520 + i * 125, 850, 0.42, c));
+    let pill = instruction('¡Fiesta de Navidad! Abre los regalos');
+    const cardsG = el('g', {}, L.scene);
+    SFX.fanfare(); sherf.happy();
+    const cols = [['#e63946', '#ffd23f'], ['#3d8bd8', '#fff'], ['#3f9f6b', '#ffd23f'], ['#9c6ade', '#fff'], ['#f28c38', '#fff']];
+    let opened = 0;
+    WORDS.forEach((w, i) => {
+      const x = 170 + i * 205, y = 450;
+      const g = el('g', { transform: `translate(${x},${y})` }, L.scene);
+      const bx = el('g', { cls: 'bob' }, g); bx.style.animationDelay = i * 0.25 + 's';
+      const [c1, c2] = cols[i];
+      el('rect', { x: -80, y: -60, width: 160, height: 130, rx: 12, fill: c1, stroke: 'rgba(0,0,0,.25)', 'stroke-width': 4 }, bx);
+      el('rect', { x: -12, y: -60, width: 24, height: 130, fill: c2 }, bx);
+      const lid = el('g', {}, bx);
+      el('rect', { x: -90, y: -90, width: 180, height: 38, rx: 10, fill: c1, stroke: 'rgba(0,0,0,.25)', 'stroke-width': 4 }, lid);
+      el('rect', { x: -12, y: -90, width: 24, height: 38, fill: c2 }, lid);
+      el('path', { d: 'M 0 -90 C -40 -140 -50 -92 0 -90 C 50 -92 40 -140 0 -90 Z', fill: c2, stroke: 'rgba(0,0,0,.2)', 'stroke-width': 3 }, lid);
+      let gone = false;
+      onTap(g, () => {
+        if (gone) return; gone = true;
+        tween(500, (k) => lid.setAttribute('transform', `translate(${60 * k},${-120 * k}) rotate(${40 * k})`), () => lid.remove());
+        SFX.sparkle(); fxConfetti(x, y - 60, 26);
+        const card = el('g', { transform: `translate(${x},${y - 160})` }, cardsG);
+        const ci = el('g', { cls: 'pop-in' }, card);
+        el('rect', { x: -95, y: -55, width: 190, height: 100, rx: 20, fill: '#fffdf6', stroke: C_GOLD, 'stroke-width': 5 }, ci);
+        cursiveWord(ci, w, { cx: 0, baseline: 20, scale: 0.55, sw: 9, print: true, maxAsc: 70 });
+        say(w); SFX.yip(0.4); pack[i % pack.length] && pack[i % pack.length].hop();
+        opened++;
+        if (opened === WORDS.length) later(1600, skyStars);
+      });
+    });
+    later(600, () => say(XMAS.gifts));
+    function skyStars() {
+      pill.remove(); pill = instruction('Toca las estrellas del cielo');
+      tween(500, (k) => cardsG.setAttribute('opacity', 1 - k), () => cardsG.remove());
+      say(XMAS.sky);
+      const name = 'MILANA'.split('');
+      let lit = 0;
+      name.forEach((ch, i) => {
+        const x = 300 + i * 150, y = 250 + (i % 2) * 40;
+        const g = el('g', { transform: `translate(${x},${y})` }, L.fx);
+        const inner = el('g', { cls: 'pulse' }, g);
+        const s0 = star(inner, 0, 0, 44, '#fff5c4'); s0.setAttribute('stroke', '#ffd23f'); s0.setAttribute('stroke-width', 4);
+        el('circle', { r: 70, fill: 'transparent' }, g);
+        let on = false;
+        onTap(g, () => {
+          if (on) return; on = true; inner.setAttribute('class', '');
+          SFX.tone(523 * Math.pow(2, i / 6), 0.3, 'triangle', 0.1);
+          s0.remove();
+          const s1 = star(inner, 0, -4, 70, '#ffd23f'); s1.setAttribute('opacity', 0.35);
+          const t = el('text', { cls: 'pop-in', x: 0, y: 26, 'text-anchor': 'middle', 'font-size': 84, 'font-weight': 900, fill: '#ffd23f', stroke: '#b8860b', 'stroke-width': 3, text: ch }, inner);
+          t.style.transformBox = 'fill-box'; t.style.transformOrigin = 'center';
+          fxStars(x, y);
+          lit++;
+          if (lit === name.length) later(800, finale);
+        });
+      });
+    }
+    function finale() {
+      S.xmasDone = true; save();
+      pill.remove(); pill = instruction('¡Feliz Navidad, Milana!');
+      say(XMAS.name, { onend: () => later(300, () => say(XMAS.final)) });
+      jingle(0.2); later(3400, () => jingle(0));
+      sherf.trick('bailar'); pack.forEach((pp, i) => later(i * 150, () => pp.trick('bailar')));
+      for (let k = 0; k < 8; k++) later(k * 700, () => { const fx = 250 + Math.random() * 1100, fy = 250 + Math.random() * 200; fxConfetti(fx, fy, 30); fxStars(fx, fy); });
+      later(9000, () => {
+        say(XMAS.proud);
+        const b = button(L.fx, { x: 800, y: 830, w: 320, h: 100, label: 'Terminar', fs: 40, onTap: () => go('close') });
+        b.querySelector('.press').classList.add('pulse');
+      });
+    }
+  };
   // ================================================================== JUEGO ESPECIAL: LA FIESTA DE LA LATA
   const LT = {
     intro: '¡Hoy es un día especial, Milana! Vamos a jugar con la palabra lata.',
@@ -1704,7 +1956,7 @@
     special: '¡Hay juegos nuevos! Ahora puedes jugar con todas tus palabras. Toca la lata dorada.',
   };
   const LT_NAME = { l: 'ele', a: 'a', t: 'te', m: 'eme', s: 'ese', o: 'o' };
-  function lataPup() { return S.friends.includes('luna') ? 'luna' : S.friends.includes('bingo') ? 'bingo' : S.friends.includes('coco') ? 'coco' : 'canela'; }
+  function lataPup() { return S.friends.includes('sherf') ? 'sherf' : S.friends.includes('luna') ? 'luna' : S.friends.includes('bingo') ? 'bingo' : S.friends.includes('coco') ? 'coco' : 'canela'; }
   SFX.fizz = function () {
     if (!S.sound) return; const c = ac(); if (!c) return;
     const t = c.currentTime, len = Math.floor(c.sampleRate * 0.9);
@@ -1804,6 +2056,11 @@
     arm: { the: 'arm', show: 'Este es arm.', syl: ['arm'] },
     leg: { the: 'leg', show: 'Esta es leg.', syl: ['leg'] },
     hand: { the: 'hand', show: 'Esta es hand.', syl: ['hand'] },
+    gift: { the: 'gift', show: 'Este es gift.', syl: ['gift'] },
+    gold: { the: 'gold', show: 'Mira cómo brilla: es gold.', syl: ['gold'] },
+    star: { the: 'star', show: 'Esta es star.', syl: ['star'] },
+    song: { the: 'song', show: 'Escucha: esto es song.', syl: ['song'] },
+    milk: { the: 'milk', show: 'Esta es milk.', syl: ['milk'] },
     sol: { the: 'el sol', show: 'Este es el sol.', syl: ['sol'] },
     lata: { the: 'la lata', show: 'Esta es una lata.', syl: ['la', 'ta'] },
     lima: { the: 'la lima', show: 'Esta es una lima.', syl: ['li', 'ma'] },
@@ -1814,11 +2071,12 @@
     mesa: 'Esa es una mesa.', 'mamá': 'Esa es mamá.', misa: 'Esa es la iglesia.', sol: 'Ese es el sol.', lata: 'Esa es una lata.',
     lima: 'Esa es una lima.', moto: 'Esa es una moto.', toma: 'Ese es un vaso de jugo.', botella: 'Esa es una botella.', vaso: 'Ese es un vaso.', caja: 'Esa es una cajita de jugo.',
     hat: 'Ese es hat, el sombrero.', bag: 'Ese es bag, el bolso.', bed: 'Esa es bed, la cama.', hot: 'Ese es hot, caliente.',
+    gift: 'Ese es gift, el regalo.', gold: 'Ese es gold, el oro.', star: 'Esa es star, la estrella.', song: 'Esa es song, la canción.', milk: 'Esa es milk, la leche.',
     red: 'Ese es red, rojo.', arm: 'Ese es arm, el brazo.', leg: 'Esa es leg, la pierna.', hand: 'Esa es hand, la mano.',
   };
-  const LETTER_NAME = { r: 'erre', n: 'ene', l: 'ele', a: 'a', t: 'te', m: 'eme', s: 'ese', o: 'o', e: 'e', i: 'i', h: 'hache', b: 'be', d: 'de', g: 'ge', 'á': 'a con tilde' };
+  const LETTER_NAME = { f: 'efe', k: 'ka', r: 'erre', n: 'ene', l: 'ele', a: 'a', t: 'te', m: 'eme', s: 'ese', o: 'o', e: 'e', i: 'i', h: 'hache', b: 'be', d: 'de', g: 'ge', 'á': 'a con tilde' };
   const ES_PICS = ['mesa', 'mamá', 'misa', 'sol', 'lata', 'lima', 'moto', 'toma', 'botella', 'vaso', 'caja'];
-  const EN_PICS = ['hat', 'bag', 'bed', 'hot', 'red', 'arm', 'leg', 'hand'];
+  const EN_PICS = ['hat', 'bag', 'bed', 'hot', 'red', 'arm', 'leg', 'hand', 'gift', 'gold', 'star', 'song', 'milk'];
   function wgDesc(w) { return WG[w].desc || (lessonOf(w).pics || {})[w]; }
   function wgFinds(w) {
     if (w === 'lata') return [['botella', 'lata', 'caja', 'vaso'], ['vaso', 'caja', 'botella', 'lata'], ['lata', 'vaso', 'caja', 'botella']];
@@ -1835,7 +2093,7 @@
   function wgLetters(w) {
     const t = Array.from(w);
     if (w === 'lata') return ['a', 'm', 't', 'l', 's', 'a'];
-    const pool = (isPrint(w) ? ['h', 'b', 'd', 't', 'o', 'e', 'a', 'g', 'r', 'n', 'm', 'l'] : ['m', 's', 'l', 't', 'o', 'e', 'i', 'a']).filter((c) => !t.includes(c) && !(c === 'a' && t.includes('á')));
+    const pool = (isPrint(w) ? ['h', 'b', 'd', 't', 'o', 'e', 'a', 'g', 'r', 'n', 'm', 'l', 'i', 's', 'k', 'f'] : ['m', 's', 'l', 't', 'o', 'e', 'i', 'a']).filter((c) => !t.includes(c) && !(c === 'a' && t.includes('á')));
     const all = t.concat(pool.slice(0, 6 - t.length));
     // mezcla fija (siempre igual para cada palabra)
     let h = 7; Array.from(w).forEach((c) => (h = (h * 31 + c.charCodeAt(0)) % 997));
@@ -2195,12 +2453,12 @@
     S.specials = S.specials || {};
     instruction('Escoge una palabra para jugar');
     LESSONS.forEach((l, r) => {
-      const y = 222 + r * 172;
+      const N5 = LESSONS.length > 4, y = N5 ? 200 + r * 141 : 222 + r * 172;
       el('text', { x: 90, y: y - 4, 'font-size': 30, 'font-weight': 900, fill: C_INK, text: l.name }, L.scene);
-      el('text', { x: 90, y: y + 30, 'font-size': 24, 'font-weight': 800, fill: '#7a6a55', text: l.lang === 'en' ? 'Inglés' : 'Español' }, L.scene);
+      el('text', { x: 90, y: y + 30, 'font-size': 24, 'font-weight': 800, fill: '#7a6a55', text: l.badge || (l.lang === 'en' ? 'Inglés' : 'Español') }, L.scene);
       l.words.forEach((w, i) => {
-        const x = 460 + i * 196;
-        const g = el('g', { transform: `translate(${x},${y}) scale(.86)` }, L.scene);
+        const x = N5 ? 440 + i * 168 : 460 + i * 196;
+        const g = el('g', { transform: `translate(${x},${y}) scale(${N5 ? 0.7 : 0.86})` }, L.scene);
         const inner = el('g', { cls: 'press' }, g);
         const played = S.specials[w];
         el('rect', { x: -100, y: -95, width: 200, height: 190, rx: 26, fill: '#fff', stroke: played ? C_GOLD : '#e1d6c0', 'stroke-width': played ? 7 : 4 }, inner);
@@ -2221,13 +2479,13 @@
     // la manada
     const team = ['main', ...S.friends.filter((c) => c !== 'main')];
     const pups = {};
-    const px = LESSONS.length > 3 ? [1110, 1290, 1530, 955, 1410] : [1180, 1370, 1510, 990, 1290];
-    team.forEach((c, i) => { pups[c] = puppy(L.scene, px[i] || 1300, 800 + (i ? 15 : 0), i ? 0.52 : 0.72, c); });
+    const px = LESSONS.length > 4 ? [1335, 1175, 1480, 1250, 1540, 1405] : LESSONS.length > 3 ? [1110, 1290, 1530, 955, 1410] : [1180, 1370, 1510, 990, 1290];
+    team.forEach((c, i) => { pups[c] = puppy(L.scene, px[i] || 1300, 800 + (i ? 15 : 0), i ? (LESSONS.length > 4 ? 0.46 : 0.52) : (LESSONS.length > 4 ? 0.64 : 0.72), c); });
     const compact = LESSONS.length > 2;
     LESSONS.forEach((l, r) => {
-      const y = LESSONS.length > 3 ? 192 + r * 172 : compact ? 200 + r * 195 : 260 + r * 250, cw = compact ? 176 : 200, gap = compact ? 18 : 26, x0 = 130;
-      el('text', { x: x0 - 10, y: y - (LESSONS.length > 3 ? 70 : compact ? 82 : 105), 'font-size': compact ? 21 : 24, 'font-weight': 900, fill: '#8a6236', text: `${l.title} · trucos de ${PUP_NAME[l.star] === 'tu perrito' ? 'tu perrito' : PUP_NAME[l.star]}` }, L.scene);
-      const ch = LESSONS.length > 3 ? 116 : compact ? 140 : 176;
+      const y = LESSONS.length > 4 ? 170 + r * 140 : LESSONS.length > 3 ? 192 + r * 172 : compact ? 200 + r * 195 : 260 + r * 250, cw = compact ? 176 : 200, gap = compact ? 18 : 26, x0 = 130;
+      el('text', { x: x0 - 10, y: y - (LESSONS.length > 4 ? 58 : LESSONS.length > 3 ? 70 : compact ? 82 : 105), 'font-size': compact ? 21 : 24, 'font-weight': 900, fill: '#8a6236', text: `${l.title} · trucos de ${PUP_NAME[l.star] === 'tu perrito' ? 'tu perrito' : PUP_NAME[l.star]}` }, L.scene);
+      const ch = LESSONS.length > 4 ? 96 : LESSONS.length > 3 ? 116 : compact ? 140 : 176;
       el('rect', { x: x0 - 10, y: y + ch / 2 + 4, width: l.words.length * (cw + gap), height: 14, rx: 6, fill: '#b7895a' }, L.scene);
       l.tricks.forEach((t, i) => {
         const w = l.words[i];
@@ -2237,7 +2495,7 @@
         if (got) {
           el('rect', { x: -cw / 2, y: -ch / 2, width: cw, height: ch, rx: 20, fill: '#fff', stroke: C_GOLD, 'stroke-width': 5 }, g);
           el('text', { y: compact ? -38 : -50, 'text-anchor': 'middle', 'font-size': compact ? 19 : 23, 'font-weight': 900, fill: C_INK, text: t.name }, g);
-          cursiveWord(g, w, { cx: 0, baseline: compact ? 42 : 45, scale: compact ? 0.34 : 0.42, sw: 9 });
+          cursiveWord(g, w, { cx: 0, baseline: compact ? 42 : 45, scale: compact ? 0.34 : 0.42, sw: 9, print: isPrint(w) });
           onTap(g, () => { const pp = pups[l.star] || pups.main; pp.trick(t.id); say(`${PUP_NAME[l.star] === 'tu perrito' ? '' : PUP_NAME[l.star] + '. '}${t.name}. Palabra: ${w}.`); });
         } else {
           el('rect', { x: -cw / 2, y: -ch / 2, width: cw, height: ch, rx: 20, fill: 'rgba(255,255,255,.45)', stroke: '#d8c2a0', 'stroke-width': 4, 'stroke-dasharray': '12 10' }, g);
@@ -2314,7 +2572,7 @@
   function allPhrases() {
     const out = new Set();
     const sub = (t, star) => star === 'main' ? t : t.replace(/Tu perrito/g, PUP_NAME[star]).replace(/tu perrito/g, PUP_NAME[star]);
-    const stars = ['main', 'canela', 'coco', 'bingo'];
+    const stars = ['main', 'canela', 'coco', 'bingo', 'sherf'];
     const add = (t, ss) => (ss || stars).forEach((st) => out.add(sub(t, st)));
     add('¡Hola, Milana! ¡Vamos a jugar!');
     add('Toca la huellita que brilla para la siguiente palabra.');
@@ -2326,7 +2584,7 @@
       'Esta es tu casita con tu manada. Toca un truco para verlo otra vez.'].forEach((t) => add(t));
     WARM.slice(1).forEach((it) => add('Ahora unimos la m: ' + it + '.'));
     LESSONS.forEach((l) => {
-      const ss = l.id === 'l1' ? ['main'] : l.id === 'l2' ? ['canela'] : l.id === 'l3' ? ['canela', 'coco'] : ['canela', 'coco', 'bingo'];
+      const ss = l.id === 'l1' ? ['main'] : l.id === 'l2' ? ['canela'] : l.id === 'l3' ? ['canela', 'coco'] : l.id === 'l5' ? ['sherf'] : ['canela', 'coco', 'bingo'];
       const W = l.words;
       add(`¡Terminaste las ${['', 'una', 'dos', 'tres', 'cuatro', 'cinco'][W.length]} palabras! Toca la estrella para la fiesta.`, ss);
       add(lessonIntro(l), ss);
@@ -2353,7 +2611,7 @@
     });
     const walk = (o) => { if (typeof o === 'string') out.add(o); else Object.values(o).forEach(walk); };
     walk(LT); Object.values(LT_NAME).forEach((t) => out.add(t));
-    Object.keys(WG).forEach((w) => walk(GT(w))); walk(PIC_IS); ['Escoge una palabra para jugar.', 'Mira cómo se hace.'].forEach((t) => out.add(t));
+    Object.keys(WG).forEach((w) => walk(GT(w))); walk(PIC_IS); walk(XMAS_SAY); walk(XMAS); ['Escoge una palabra para jugar.', 'Mira cómo se hace.'].forEach((t) => out.add(t));
     ['la', 'ta', LT.findOk + ' ' + LT.findDone, LT.intro + ' ' + LT.open, 'Mmm, esa no. Busca la ele.', 'Mmm, esa no. Ahora busca la a.', 'Mmm, esa no. Ahora busca la te.', 'Mmm, esa no. Y otra vez la a.', spell('lata'), '¡Ganaste dos latas! Ahora la otra.', '¡Ganaste dos latas! Ahora la última.', '¡Muy bien! Ahora la otra.', '¡Muy bien! Ahora la última.'].forEach((t) => out.add(t));
     return Array.from(out).map((t) => ({ t, id: clipId(t) }));
   }

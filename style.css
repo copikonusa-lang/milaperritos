@@ -128,3 +128,8 @@ html, body {
 .wheel { animation: rays 0.9s linear infinite; transform-box: fill-box; transform-origin: center; }
 .floaty { animation: floaty 2.4s ease-in-out infinite; }
 @keyframes floaty { 50% { transform: translateY(-12px); } }
+
+.snow { animation: snowfall 9s linear infinite; }
+@keyframes snowfall { from { transform: translate(0, -40px); } 50% { transform: translate(30px, 450px); } to { transform: translate(-10px, 960px); } }
+.twinkle { animation: twinkle 1.2s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .35; } }
