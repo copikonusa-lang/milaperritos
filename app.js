@@ -91,7 +91,7 @@
       ],
     },
     {
-      id: 'l5', name: 'Misión 5', title: 'Misión 5 · Navidad', sub: 'Inglés · letra de imprenta', badge: 'Navidad',
+      id: 'l5', name: 'Misión 5', title: 'Misión 5 · Navidad', sub: 'Inglés · letra cursiva', cursive: true, badge: 'Navidad',
       words: ['gift', 'gold', 'star', 'song', 'milk'], warmup: false, lang: 'en',
       star: 'sherf',
       friend: 'sherf', friendName: 'Sherf', friendSay: '¡Llegó Sherf, tu perro golden! Hoy te acompaña en la misión de Navidad.',
@@ -115,7 +115,7 @@
   ];
   const LATEST = 'l5';
   const EN_WORDS = new Set(LESSONS.filter((l) => l.lang === 'en').flatMap((l) => l.words));
-  const PRINT_WORDS = EN_WORDS;
+  const PRINT_WORDS = new Set(LESSONS.filter((l) => l.lang === 'en' && !l.cursive).flatMap((l) => l.words));
   function lessonOf(word) { return LESSONS.find((l) => l.words.includes(word)) || LESSONS[0]; }
   function lessonDone(l) { return l.words.every((w) => S.progress[w] && S.progress[w].done); }
   let LES = LESSONS[0], WORDS = LES.words, TRICKS = LES.tricks;
@@ -574,7 +574,7 @@
   function isPrint(word) { return PRINT_WORDS.has(word); }
   function modFor(word, o) { return (o && o.print != null ? o.print : isPrint(word)) ? Imprenta : C; }
   function wordAsc(word, M) {
-    if (M === C) return /l/.test(word) ? 224 : /t/.test(word) ? 168 : 106;
+    if (M === C) return /[ldfk]/.test(word) ? 224 : /t/.test(word) ? 168 : 106;
     return /[bdhl]/.test(word) ? 120 : /t/.test(word) ? 104 : 62;
   }
   function cursiveWord(parent, word, o) {
@@ -585,10 +585,13 @@
     // letras altas (l, t): se achica la palabra para que quepa en su tarjeta
     const asc = wordAsc(word, M);
     if (o.maxAsc && asc * s > o.maxAsc) s = o.maxAsc / asc;
+    // letras que bajan (g, f): se achica y se sube un poco para que no se salga
+    const desc = M === C && /[gf]/.test(word) && o.maxAsc ? 1 : 0;
+    if (desc) s *= asc > 150 ? 0.84 : 0.92;
     const sk = Math.tan((M.SLANT * Math.PI) / 180);
     // centro visual: la inclinación desplaza la parte alta hacia la derecha
     const cx = o.cx != null ? o.cx - (b.width * s) / 2 + 50 * s * sk : o.x;
-    const by = o.baseline + (M === C ? 0 : -6 * s);
+    const by = o.baseline + (M === C ? (desc ? -34 * s : 0) : -6 * s);
     const g = el('g', { transform: `translate(${cx},${by}) scale(${s}) skewX(${M.SLANT})` }, parent);
     const path = el('path', {
       d: b.d, fill: 'none', stroke: o.color || C_INK, 'stroke-width': o.sw || 9,
@@ -606,7 +609,7 @@
   // ------------------------------------------------------------------ Dibujos de las palabras
   const PIC_SPELL = { s: 'ese', o: 'o', l: 'ele', a: 'a', t: 'te', i: 'i', m: 'eme', e: 'e' };
   function hasPic(word) { const l = lessonOf(word); return !!(l.pics && l.pics[word]); }
-  function spell(word) { if (isPrint(word)) return Array.from(word).map((c) => LETTER_NAME[c] || c).join('... ') + '... ¡' + word + '!'; return Array.from(word).map((c) => PIC_SPELL[c] || c).join('... ') + '... ¡' + word + '!'; }
+  function spell(word) { if (EN_WORDS.has(word)) return Array.from(word).map((c) => LETTER_NAME[c] || c).join('... ') + '... ¡' + word + '!'; return Array.from(word).map((c) => PIC_SPELL[c] || c).join('... ') + '... ¡' + word + '!'; }
   function wordPic(parent, word, x, y, sc) {
     const g = el('g', { transform: `translate(${x},${y}) scale(${sc || 1})` }, parent);
     const f = el('g', { cls: 'floaty' }, g);
@@ -903,7 +906,7 @@
   SCREENS.home = function () {
     bgPark();
     el('text', { x: 800, y: 150, 'text-anchor': 'middle', 'font-size': 92, 'font-weight': 900, fill: C_INK, text: 'MilaPerritos', 'letter-spacing': '-1' }, L.scene);
-    el('text', { x: 800, y: 210, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 700, fill: '#6b5440', text: LES.title + ' · ' + (LES.lang === 'en' ? 'letra de imprenta' : 'letra cursiva') }, L.scene);
+    el('text', { x: 800, y: 210, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 700, fill: '#6b5440', text: LES.title + ' · ' + (LES.lang === 'en' && !LES.cursive ? 'letra de imprenta' : 'letra cursiva') }, L.scene);
     el('ellipse', { cx: 800, cy: 640, rx: 230, ry: 50, fill: '#8b5fd0' }, L.scene);
     el('ellipse', { cx: 800, cy: 628, rx: 200, ry: 36, fill: '#b48cf0' }, L.scene);
     const pup = puppy(L.scene, 800, 640, 1.05);
@@ -1373,7 +1376,7 @@
       const inner = el('g', {}, g);
       const box = el('rect', { x: -TW / 2, y: -TW / 2, width: TW, height: TW, rx: 28, fill: '#fff', stroke: C_ORANGE, 'stroke-width': 4 }, inner);
       el('rect', { x: -TW / 2 + 8, y: TW / 2 - 14, width: TW - 16, height: 8, rx: 4, fill: 'rgba(0,0,0,.06)' }, inner);
-      cursiveWord(inner, ch, { cx: 0, baseline: /[lt]/.test(ch) && !isPrint(word) ? 56 : 40, scale: ch === 'm' ? 0.8 : 0.95, sw: 11, tail: false, print: isPrint(word), maxAsc: 124 });
+      cursiveWord(inner, ch, { cx: 0, baseline: /[ltdfk]/.test(ch) && !isPrint(word) ? 56 : 40, scale: ch === 'm' ? 0.8 : 0.95, sw: 11, tail: false, print: isPrint(word), maxAsc: 124 });
       const t = { ch, g, inner, box, hx, hy, x: hx, y: hy, placed: false };
       g.style.touchAction = 'none';
       return t;
@@ -1530,7 +1533,7 @@
     bgPlain('#f3efe6');
     stationDots(2);
     el('rect', { x: 230, y: 150, width: 1140, height: 540, rx: 44, fill: '#fff' }, L.scene);
-    const w = cursiveWord(L.scene, word, { cx: 800, baseline: /[lt]/.test(word) && !isPrint(word) ? 560 : 500, scale: 1.75, sw: 12, color: '#1f160e', maxAsc: 360 });
+    const w = cursiveWord(L.scene, word, { cx: 800, baseline: /[ltdfk]/.test(word) && !isPrint(word) ? 560 : 500, scale: 1.75, sw: 12, color: '#1f160e', maxAsc: 360 });
     const prompt = 'Ahora léela con papá.';
     let firstPart = null, done = false;
     // franja de papá
@@ -1878,7 +1881,7 @@
         const card = el('g', { transform: `translate(${x},${y - 160})` }, cardsG);
         const ci = el('g', { cls: 'pop-in' }, card);
         el('rect', { x: -95, y: -55, width: 190, height: 100, rx: 20, fill: '#fffdf6', stroke: C_GOLD, 'stroke-width': 5 }, ci);
-        cursiveWord(ci, w, { cx: 0, baseline: 20, scale: 0.55, sw: 9, print: true, maxAsc: 70 });
+        cursiveWord(ci, w, { cx: 0, baseline: 20, scale: 0.55, sw: 9, print: isPrint(w), maxAsc: 70 });
         say(w); SFX.yip(0.4); pack[i % pack.length] && pack[i % pack.length].hop();
         opened++;
         if (opened === WORDS.length) later(1600, skyStars);
@@ -1994,8 +1997,8 @@
     const lab = el('g', { transform: 'translate(0,-95)' }, inner);
     if (o.letter || o.label) {
       el('circle', { r: 50, fill: '#fff' }, lab);
-      if (o.letter) cursiveWord(lab, o.letter, { cx: 0, baseline: o.print ? 26 : /[lt]/.test(o.letter) ? 30 : 20, scale: 0.62, sw: 10, tail: false, print: !!o.print, maxAsc: 78 });
-      if (o.label) cursiveWord(lab, o.label, { cx: 0, baseline: /[lt]/.test(o.label) ? 30 : 20, scale: 0.5, sw: 9, maxAsc: 74 });
+      if (o.letter) cursiveWord(lab, o.letter, { cx: 0, baseline: o.print ? 26 : /[ltdfk]/.test(o.letter) ? 30 : 20, scale: 0.62, sw: 10, tail: false, print: !!o.print, maxAsc: 78 });
+      if (o.label) cursiveWord(lab, o.label, { cx: 0, baseline: /[ltdfk]/.test(o.label) ? 30 : 20, scale: 0.5, sw: 9, maxAsc: 74 });
     } else {
       el('path', { d: 'M -60 -10 C -30 -40 30 20 60 -10 L 60 26 C 30 56 -30 -4 -60 26 Z', fill: '#fff' }, lab);
       el('circle', { cx: 0, cy: 10, r: 16, fill: '#ff9f1c' }, lab);
@@ -2080,10 +2083,10 @@
   function wgDesc(w) { return WG[w].desc || (lessonOf(w).pics || {})[w]; }
   function wgFinds(w) {
     if (w === 'lata') return [['botella', 'lata', 'caja', 'vaso'], ['vaso', 'caja', 'botella', 'lata'], ['lata', 'vaso', 'caja', 'botella']];
-    const pool = (isPrint(w) ? EN_PICS : ES_PICS).filter((k) => k !== w);
+    const pool = (EN_WORDS.has(w) ? EN_PICS : ES_PICS).filter((k) => k !== w);
     const out = [];
     for (let r = 0; r < 3; r++) {
-      const d = [0, 1, 2].map((j) => pool[(r * 3 + j * (isPrint(w) ? 1 : 2) + w.length) % pool.length]);
+      const d = [0, 1, 2].map((j) => pool[(r * 3 + j * (EN_WORDS.has(w) ? 1 : 2) + w.length) % pool.length]);
       const uniq = Array.from(new Set(d)); while (uniq.length < 3) uniq.push(pool.find((k) => !uniq.includes(k)));
       uniq.splice((r * 2 + 1) % 4, 0, w);
       out.push(uniq);
@@ -2093,7 +2096,7 @@
   function wgLetters(w) {
     const t = Array.from(w);
     if (w === 'lata') return ['a', 'm', 't', 'l', 's', 'a'];
-    const pool = (isPrint(w) ? ['h', 'b', 'd', 't', 'o', 'e', 'a', 'g', 'r', 'n', 'm', 'l', 'i', 's', 'k', 'f'] : ['m', 's', 'l', 't', 'o', 'e', 'i', 'a']).filter((c) => !t.includes(c) && !(c === 'a' && t.includes('á')));
+    const pool = (isPrint(w) ? ['h', 'b', 'd', 't', 'o', 'e', 'a', 'g', 'r', 'n', 'm', 'l', 'i', 's', 'k', 'f'] : EN_WORDS.has(w) ? ['d', 't', 'o', 'e', 'a', 'g', 'r', 'n', 'm', 'l', 'i', 's', 'k', 'f'] : ['m', 's', 'l', 't', 'o', 'e', 'i', 'a']).filter((c) => !t.includes(c) && !(c === 'a' && t.includes('á')));
     const all = t.concat(pool.slice(0, 6 - t.length));
     // mezcla fija (siempre igual para cada palabra)
     let h = 7; Array.from(w).forEach((c) => (h = (h * 31 + c.charCodeAt(0)) % 997));
@@ -2528,7 +2531,7 @@
     return v;
   }
   function openPanel() {
-    const rows = LESSONS.map((l) => `<tr><td colspan="6" style="font-weight:800;padding-top:10px">${l.title} — ${l.lang === 'en' ? 'imprenta' : 'cursiva Palmer'} · trucos de ${PUP_NAME[l.star]}${S.friends.includes(l.friend) ? ' · llegó ' + l.friendName : ''}</td></tr>` + l.words.map((w) => {
+    const rows = LESSONS.map((l) => `<tr><td colspan="6" style="font-weight:800;padding-top:10px">${l.title} — ${l.lang === 'en' && !l.cursive ? 'imprenta' : 'cursiva Palmer'} · trucos de ${PUP_NAME[l.star]}${S.friends.includes(l.friend) ? ' · llegó ' + l.friendName : ''}</td></tr>` + l.words.map((w) => {
       const p = S.progress[w];
       const t = l.tricks.find((x) => x.id === p.trick);
       const pv = p.prev ? '<span class="chip c-ok">Hecho</span>' : null;
